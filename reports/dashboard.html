@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sales Dashboard — sample_sales.csv</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2f3d;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --accent: #6c9eff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem;
+    }
+    header { margin-bottom: 2rem; }
+    header h1 { font-size: 1.5rem; font-weight: 600; }
+    header p { color: var(--muted); font-size: 0.875rem; margin-top: 0.25rem; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .metric .label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric .value { font-size: 1.75rem; font-weight: 600; margin-top: 0.25rem; color: var(--accent); }
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .chart-card h2 { font-size: 0.875rem; font-weight: 500; margin-bottom: 1rem; color: var(--muted); }
+    .chart-wrap { position: relative; height: 260px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.625rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      overflow-x: auto;
+    }
+    .table-card h2 { font-size: 0.875rem; font-weight: 500; margin-bottom: 1rem; color: var(--muted); }
+    .insight {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .insight h2 { font-size: 0.875rem; font-weight: 500; margin-bottom: 0.75rem; }
+    .insight ul { padding-left: 1.25rem; color: var(--muted); font-size: 0.875rem; }
+    .insight li { margin-bottom: 0.375rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sales Analysis Dashboard</h1>
+    <p>Source: data/sample_sales.csv · 19 rows · Jan–Jun 2025</p>
+  </header>
+
+  <div class="metrics">
+    <div class="metric"><div class="label">Total Revenue</div><div class="value">$26,794</div></div>
+    <div class="metric"><div class="label">Total Units</div><div class="value">890</div></div>
+    <div class="metric"><div class="label">Avg Order Value</div><div class="value">$1,410</div></div>
+    <div class="metric"><div class="label">Top Product</div><div class="value">Widget C</div></div>
+  </div>
+
+  <div class="insight">
+    <h2>Key Insights</h2>
+    <ul>
+      <li><strong>Widget C</strong> leads revenue at $12,002 (44.8% of total), despite only 6 transactions.</li>
+      <li><strong>March</strong> was the strongest month ($6,301), driven by broad product activity across all regions.</li>
+      <li><strong>North</strong> is the top region ($7,511), followed closely by East ($7,252).</li>
+      <li>West has the lowest regional revenue ($5,061) — potential growth opportunity.</li>
+    </ul>
+  </div>
+
+  <div class="charts">
+    <div class="chart-card">
+      <h2>Monthly Revenue (USD)</h2>
+      <div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h2>Revenue by Product (USD)</h2>
+      <div class="chart-wrap"><canvas id="productChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h2>Revenue by Region (USD)</h2>
+      <div class="chart-wrap"><canvas id="regionChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <h2>Raw Data</h2>
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Product</th><th>Region</th><th class="num">Revenue</th><th class="num">Units</th></tr>
+      </thead>
+      <tbody id="dataTable"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const rows = [
+      ["2025-01-05","Widget A","North",1250.00,50],
+      ["2025-01-12","Widget B","South",980.50,35],
+      ["2025-01-19","Widget A","North",1100.00,44],
+      ["2025-02-03","Widget C","East",2100.75,70],
+      ["2025-02-10","Widget B","South",1050.00,38],
+      ["2025-02-17","Widget A","West",890.25,36],
+      ["2025-03-01","Widget C","East",1950.00,65],
+      ["2025-03-08","Widget B","North",1200.50,42],
+      ["2025-03-15","Widget A","South",1350.00,54],
+      ["2025-03-22","Widget C","West",1800.00,60],
+      ["2025-04-05","Widget A","North",980.00,39],
+      ["2025-04-12","Widget B","East",1150.25,41],
+      ["2025-04-19","Widget C","South",2200.00,73],
+      ["2025-05-03","Widget A","West",1420.50,57],
+      ["2025-05-10","Widget B","North",1080.00,39],
+      ["2025-05-17","Widget C","East",2050.75,68],
+      ["2025-06-01","Widget A","South",1290.00,52],
+      ["2025-06-08","Widget B","West",950.50,34],
+      ["2025-06-15","Widget C","North",1900.00,63],
+    ];
+
+    document.getElementById("dataTable").innerHTML = rows.map(r =>
+      `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="num">$${r[3].toLocaleString(undefined,{minimumFractionDigits:2})}</td><td class="num">${r[4]}</td></tr>`
+    ).join("");
+
+    const chartDefaults = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: "#9aa0a6" }, grid: { color: "#2a2f3d" } },
+        y: { ticks: { color: "#9aa0a6" }, grid: { color: "#2a2f3d" } }
+      }
+    };
+
+    new Chart(document.getElementById("monthlyChart"), {
+      type: "bar",
+      data: {
+        labels: ["Jan","Feb","Mar","Apr","May","Jun"],
+        datasets: [{ data: [3330.5,4041,6300.5,4330.25,4551.25,4140.5], backgroundColor: "#6c9eff" }]
+      },
+      options: { ...chartDefaults, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => "$"+v.toLocaleString() } } } }
+    });
+
+    new Chart(document.getElementById("productChart"), {
+      type: "bar",
+      data: {
+        labels: ["Widget A","Widget B","Widget C"],
+        datasets: [{ data: [8280.75,6511.75,12001.5], backgroundColor: ["#6c9eff","#8b7cf6","#4ade80"] }]
+      },
+      options: chartDefaults
+    });
+
+    new Chart(document.getElementById("regionChart"), {
+      type: "doughnut",
+      data: {
+        labels: ["North","South","East","West"],
+        datasets: [{ data: [7510.5,6870.5,7251.75,5061.25], backgroundColor: ["#6c9eff","#8b7cf6","#4ade80","#fbbf24"] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "right", labels: { color: "#9aa0a6" } } } }
+    });
+  </script>
+</body>
+</html>
