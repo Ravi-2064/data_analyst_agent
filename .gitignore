@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .DS_Store
 data/*.csv
+!data/sample_sales.csv
 data/*.parquet
 reports/*
 !reports/.gitkeep

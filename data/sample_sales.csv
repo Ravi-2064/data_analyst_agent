@@ -1,0 +1,20 @@
+date,product,region,revenue,units
+2025-01-05,Widget A,North,1250.00,50
+2025-01-12,Widget B,South,980.50,35
+2025-01-19,Widget A,North,1100.00,44
+2025-02-03,Widget C,East,2100.75,70
+2025-02-10,Widget B,South,1050.00,38
+2025-02-17,Widget A,West,890.25,36
+2025-03-01,Widget C,East,1950.00,65
+2025-03-08,Widget B,North,1200.50,42
+2025-03-15,Widget A,South,1350.00,54
+2025-03-22,Widget C,West,1800.00,60
+2025-04-05,Widget A,North,980.00,39
+2025-04-12,Widget B,East,1150.25,41
+2025-04-19,Widget C,South,2200.00,73
+2025-05-03,Widget A,West,1420.50,57
+2025-05-10,Widget B,North,1080.00,39
+2025-05-17,Widget C,East,2050.75,68
+2025-06-01,Widget A,South,1290.00,52
+2025-06-08,Widget B,West,950.50,34
+2025-06-15,Widget C,North,1900.00,63
